@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>iMessage Sender</title>
+    <style>
+        body { font-family: Arial; max-width: 500px; margin: 50px auto; padding: 20px; }
+        input, textarea { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { background: #007AFF; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #0051D5; }
+        #status { margin-top: 20px; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>📱 iMessage Sender</h1>
+    <form id="messageForm">
+        <label>Phone Number (US):</label>
+        <input type="tel" id="phone" placeholder="+1234567890" required>
+        
+        <label>Message:</label>
+        <textarea id="message" rows="4" placeholder="Your message..." required></textarea>
+        
+        <button type="submit">Send iMessage</button>
+    </form>
+    <div id="status"></div>
+
+    <script>
+        const API_URL = 'API_GATEWAY_URL_HERE';
+        
+        document.getElementById('messageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('status');
+            status.textContent = 'Sending...';
+            status.className = '';
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        phone: document.getElementById('phone').value,
+                        message: document.getElementById('message').value
+                    })
+                });
+                
+                const data = await response.json();
+                status.textContent = 'Message sent successfully!';
+                status.className = 'success';
+                document.getElementById('messageForm').reset();
+            } catch (error) {
+                status.textContent = 'Error: ' + error.message;
+                status.className = 'error';
+            }
+        });
+    </script>
+</body>
+</html>
